@@ -1630,7 +1630,7 @@ jobs:
           contents:
         EOF
 
-        toml get Cargo.toml package.metadata.generate-rpm.assets | jq . | cut -b 4- | grep -E '(source|dest|mode)' | sed -e 's/"//g' -e 's/,//g' -e 's/source/- src: /g' -e 's/dest/  dst: /g' -e 's/mode: /  file_info:\n         mode: /g' -e 's/^/    /g' >> .goreleaser.yaml
+        toml get Cargo.toml package.metadata.generate-rpm.assets | jq . | cut -b 4- | grep -E '(source|dest|mode)' | sed -e 's/"//g' -e 's/,//g' -e 's/source: /- src: /g' -e 's/dest: /  dst: /g' -e 's/mode: /  file_info:\n         mode: /g' -e 's/^/    /g' >> .goreleaser.yaml
 
         cat .goreleaser.yaml
 
