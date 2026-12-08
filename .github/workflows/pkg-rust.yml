@@ -1345,6 +1345,7 @@ jobs:
 
         case ${OS_NAME} in
           debian|ubuntu)
+            GR_FORMAT=deb
             # Ugly hack to use an alternate base Cargo Deb configuration so that the selected variant overrides settings
             # in the specified alternate base settings instead of the usual [package.metadata.deb] base settings.
             if grep -Eq "^\[package\.metadata\.deb_alt_base_${MATRIX_PKG}\]$" ${{ needs.prepare.outputs.cargo_package_toml_path }}; then
@@ -1472,6 +1473,7 @@ jobs:
             ;;
 
           centos|rockylinux|almalinux)
+            GR_FORMAT=rpm
             # # Build and strip our app binaries as cargo generate-rpm doesn't do this for us
             # cargo build \
             #   ${{needs.prepare.outputs.cargo_manifest_path_arg}} \
@@ -1617,12 +1619,14 @@ jobs:
         cat <<EOF >.goreleaser.yaml
         version: 2
         nfpms:
-          - arch: amd64
-            version_schema: none
-            vendor: NLnet Labs
+          - vendor: NLnet Labs
             homepage: ${HOMEPAGE}
             maintainer: ${MAINTAINER}
-            description: ${DESCRIPTION}
+            license: ${LICENSE}
+            formats:
+              - ${GR_FORMAT}
+            description: |-
+              ${DESCRIPTION}
         ${GR_CHANGELOG}${SECTION}${PRIORITY}${DEPENDS}${RECOMMENDS}${CONFLICTS}${SUGGESTS}${GR_VERSION}
             contents:
         EOF
