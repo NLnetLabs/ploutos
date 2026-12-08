@@ -1613,21 +1613,21 @@ jobs:
         cat <<EOF >.goreleaser.yaml
         version: 2
         nfpms:
-          vendor: NLnet Labs
-          homepage: ${HOMEPAGE}
-          maintainer: ${MAINTAINER}
-          description: ${DESCRIPTION}
-          changelog: "${GEN_CHANGELOG_PATH}"
-          ${SECTION}
-          ${PRIORITY}
-          ${DEPENDS}
-          ${RECOMMENDS}
-          ${CONFLICTS}
-          ${SUGGESTS}
-          architecture: amd64
-          version: ${GO_RELEASER_VER}
-          version_schema: none
-          contents:
+          - vendor: NLnet Labs
+            homepage: ${HOMEPAGE}
+            maintainer: ${MAINTAINER}
+            description: ${DESCRIPTION}
+            changelog: "${GEN_CHANGELOG_PATH}"
+            ${SECTION}
+            ${PRIORITY}
+            ${DEPENDS}
+            ${RECOMMENDS}
+            ${CONFLICTS}
+            ${SUGGESTS}
+            architecture: amd64
+            version: ${GO_RELEASER_VER}
+            version_schema: none
+            contents:
         EOF
 
         toml get Cargo.toml package.metadata.generate-rpm.assets | jq . | cut -b 4- | grep -E '(source|dest|mode)' | sed -e 's/"//g' -e 's/,//g' -e 's/source: /- src: /g' -e 's/dest: /  dst: /g' -e 's/mode: /  file_info:\n         mode: /g' -e 's/^/    /g' >> .goreleaser.yaml
