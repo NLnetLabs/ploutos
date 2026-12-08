@@ -1324,7 +1324,7 @@ jobs:
         if [[ "${REPLACES}" != "" ]]; then
           REPLACES="replaces: ${REPLACES}"
         fi
-        DEPENDS="$(toml get -r Cargo.toml package.metadata.deb.depends | sed -e 's/,/\n    - /g' || true)"
+        DEPENDS="$(toml get -r Cargo.toml package.metadata.deb.depends | sed -e 's/,/\n    -/g' -e '/\$auto/d' || true)"
         if [[ "${DEPENDS}" != "" ]]; then
           DEPENDS="dependencies:"$'\n'"    - ${DEPENDS}"
         fi
@@ -1626,7 +1626,7 @@ jobs:
           ${SUGGESTS}
           architecture: amd64
           version: ${GO_RELEASER_VER}
-          version_schema: nonei
+          version_schema: none
           contents:
         EOF
 
