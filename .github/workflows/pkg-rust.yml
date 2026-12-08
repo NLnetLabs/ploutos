@@ -1341,6 +1341,7 @@ jobs:
           SUGGESTS="suggests:"$'\n'"    - ${SUGGESTS}"
         fi
         GR_VERSION=""
+        GR_CHANGELOG=""
 
         case ${OS_NAME} in
           debian|ubuntu)
@@ -1392,6 +1393,8 @@ jobs:
             GEN_CHANGELOG_NAME="debian/changelog"
             GEN_CHANGELOG_PATH="${TARGET_DIR}/${GEN_CHANGELOG_NAME}"
             SET_CHANGELOG_PATH=$(toml get ${{ needs.prepare.outputs.cargo_package_toml_path }} ${CHANGELOG_KEY} || echo null)
+
+            GR_CHANGELOG="    changelog: \"${GEN_CHANGELOG_PATH}\""$'\n'
 
             case ${SET_CHANGELOG_PATH} in
               null|'"'${GEN_CHANGELOG_PATH}'"')
@@ -1618,8 +1621,7 @@ jobs:
             homepage: ${HOMEPAGE}
             maintainer: ${MAINTAINER}
             description: ${DESCRIPTION}
-            changelog: "${GEN_CHANGELOG_PATH}"
-        ${SECTION}${PRIORITY}${DEPENDS}${RECOMMENDS}${CONFLICTS}${SUGGESTS}${GR_VERSION}
+        ${GR_CHANGELOG}${SECTION}${PRIORITY}${DEPENDS}${RECOMMENDS}${CONFLICTS}${SUGGESTS}${GR_VERSION}
             architecture: amd64
             version_schema: none
             contents:
