@@ -1326,19 +1326,19 @@ jobs:
         fi
         DEPENDS="$(toml get -r Cargo.toml package.metadata.deb.depends | sed -e 's/,/\n    - /g' || true)"
         if [[ "${DEPENDS}" != "" ]]; then
-          DEPENDS="dependencies:"$'\n'"- ${DEPENDS}"
+          DEPENDS="dependencies:"$'\n'"    - ${DEPENDS}"
         fi
         RECOMMENDS="$(toml get -r Cargo.toml package.metadata.deb.recommends | sed -e 's/,/\n    - /g' || true)"
         if [[ "${RECOMMENDS}" != "" ]]; then
-          RECOMMENDS="recommends:"$'\n'"- ${RECOMMENDS}"
+          RECOMMENDS="recommends:"$'\n'"    - ${RECOMMENDS}"
         fi
         CONFLICTS="$(toml get -r Cargo.toml package.metadata.deb.conflicts | sed -e 's/,/\n    - /g' || true)"
         if [[ "${CONFLICTS}" != "" ]]; then
-          CONFLICTS="conflicts:"$'\n'"- ${CONFLICTS}"
+          CONFLICTS="conflicts:"$'\n'"    - ${CONFLICTS}"
         fi
         SUGGESTS="$(toml get -r Cargo.toml package.metadata.deb.suggests | sed -e 's/,/\n    - /g' || true)"
         if [[ "${SUGGESTS}" != "" ]]; then
-          SUGGESTS="suggests:"$'\n'"- ${SUGGESTS}"
+          SUGGESTS="suggests:"$'\n'"    - ${SUGGESTS}"
         fi
 
         case ${OS_NAME} in
@@ -1630,7 +1630,7 @@ jobs:
           contents:
         EOF
 
-        toml get Cargo.toml package.metadata.generate-rpm.assets | jq . | cut -b 4- | grep -E '(source|dest|mode)' | sed -e 's/"//g' -e 's/,//g' -e 's/source/- src: /g' -e 's/dest/  dst: /g' -e 's/mode: /  file_info:\n     mode: /g' -e 's/^/    /g' >> .goreleaser.yaml
+        toml get Cargo.toml package.metadata.generate-rpm.assets | jq . | cut -b 4- | grep -E '(source|dest|mode)' | sed -e 's/"//g' -e 's/,//g' -e 's/source/- src: /g' -e 's/dest/  dst: /g' -e 's/mode: /  file_info:\n         mode: /g' -e 's/^/    /g' >> .goreleaser.yaml
 
         cat .goreleaser.yaml
 
