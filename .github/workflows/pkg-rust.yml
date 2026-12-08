@@ -1617,13 +1617,13 @@ jobs:
         cat <<EOF >.goreleaser.yaml
         version: 2
         nfpms:
-          - vendor: NLnet Labs
+          - arch: amd64
+            version_schema: none
+            vendor: NLnet Labs
             homepage: ${HOMEPAGE}
             maintainer: ${MAINTAINER}
             description: ${DESCRIPTION}
         ${GR_CHANGELOG}${SECTION}${PRIORITY}${DEPENDS}${RECOMMENDS}${CONFLICTS}${SUGGESTS}${GR_VERSION}
-            architecture: amd64
-            version_schema: none
             contents:
         EOF
 
