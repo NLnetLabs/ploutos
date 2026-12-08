@@ -1340,6 +1340,7 @@ jobs:
         if [[ "${SUGGESTS}" != "" ]]; then
           SUGGESTS="suggests:"$'\n'"    - ${SUGGESTS}"
         fi
+        GR_VERSION=""
 
         case ${OS_NAME} in
           debian|ubuntu)
@@ -1439,7 +1440,7 @@ jobs:
             esac
 
             DEB_VER="${PKG_APP_VER}-1${OS_REL}"
-            GO_RELEASE_VER="${DEB_VER}"
+            GR_VERSION="    version: ${DEB_VER}"
 
             # This shouldn't be necessary...
             rm -f ${TARGET_DIR}/debian/*.deb
@@ -1456,11 +1457,11 @@ jobs:
 
             SECTION="$(toml get -r Cargo.toml package.metadata.deb.section || true)"
             if [[ "${SECTION}" != "" ]]; then
-              SECTION="section: ${SECTION}"
+              SECTION="    section: ${SECTION}\n"
             fi
             PRIORITY="$(toml get -r Cargo.toml package.metadata.deb.priority || true)"
             if [[ "${PRIORITY}" != "" ]]; then
-              PRIORITY="priority: ${PRIORITY}"
+              PRIORITY="    priority: ${PRIORITY}\n"
             fi
 
             curl -sLO https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser_2.20.5_amd64.deb
@@ -1618,14 +1619,8 @@ jobs:
             maintainer: ${MAINTAINER}
             description: ${DESCRIPTION}
             changelog: "${GEN_CHANGELOG_PATH}"
-            ${SECTION}
-            ${PRIORITY}
-            ${DEPENDS}
-            ${RECOMMENDS}
-            ${CONFLICTS}
-            ${SUGGESTS}
+        ${SECTION}${PRIORITY}${DEPENDS}${RECOMMENDS}${CONFLICTS}${SUGGESTS}${GR_VERSION}
             architecture: amd64
-            version: ${GO_RELEASER_VER}
             version_schema: none
             contents:
         EOF
