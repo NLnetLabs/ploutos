@@ -1312,7 +1312,7 @@ jobs:
 
         HOMEPAGE="$(cargo get package.homepage)"
         LICENSE="$(cargo get package.license)"
-        MAINTAINER="$(toml get -r Cargo.toml package.metadata.deb.maintainer || true)
+        MAINTAINER="$(toml get -r Cargo.toml package.metadata.deb.maintainer || true)"
         if [[ "${MAINTAINER}" == "" ]]; then
           MAINTAINER="$(cargo get package.authors)"
         fi
