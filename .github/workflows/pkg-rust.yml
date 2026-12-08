@@ -1463,7 +1463,7 @@ jobs:
               PRIORITY="priority: ${PRIORITY}"
             fi
 
-            wget https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser_2.20.5_amd64.deb
+            curl -sLO https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser_2.20.5_amd64.deb
             apt install -y ./goreleaser_2.20.5_amd64.deb
             ;;
 
@@ -1604,7 +1604,7 @@ jobs:
               popd
             fi
 
-            wget https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser-2.20.5-1.i386.rpm
+            curl -sLO https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser-2.20.5-1.i386.rpm
             yum install -y ./goreleaser-2.20.5-1.i386.rpm
 
             ;;
