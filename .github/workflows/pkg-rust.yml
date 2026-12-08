@@ -1326,19 +1326,19 @@ jobs:
         fi
         DEPENDS="$(toml get -r Cargo.toml package.metadata.deb.depends | sed -e 's/,/\n- /g' || true)"
         if [[ "${DEPENDS}" != "" ]]; then
-          DEPENDS="depends:\n- ${DEPENDS}"
+          DEPENDS="depends:"$'\n'"- ${DEPENDS}"
         fi
         RECOMMENDS="$(toml get -r Cargo.toml package.metadata.deb.recommends | sed -e 's/,/\n- /g' || true)"
         if [[ "${RECOMMENDS}" != "" ]]; then
-          RECOMMENDS="recommends:\n- ${RECOMMENDS}"
+          RECOMMENDS="recommends:"$'\n'"- ${RECOMMENDS}"
         fi
         CONFLICTS="$(toml get -r Cargo.toml package.metadata.deb.conflicts | sed -e 's/,/\n- /g' || true)"
         if [[ "${CONFLICTS}" != "" ]]; then
-          CONFLICTS="conflicts:\n- ${CONFLICTS}"
+          CONFLICTS="conflicts:"$'\n'"- ${CONFLICTS}"
         fi
         SUGGESTS="$(toml get -r Cargo.toml package.metadata.deb.suggests | sed -e 's/,/\n- /g' || true)"
         if [[ "${SUGGESTS}" != "" ]]; then
-          SUGGESTS="suggests:\n- ${SUGGESTS}"
+          SUGGESTS="suggests:"$'\n'"- ${SUGGESTS}"
         fi
 
         case ${OS_NAME} in
