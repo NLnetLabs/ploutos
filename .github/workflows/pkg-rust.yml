@@ -1627,7 +1627,7 @@ jobs:
               - ${GR_FORMAT}
             description: |-
               ${DESCRIPTION}
-        ${GR_CHANGELOG}${SECTION}${PRIORITY}${DEPENDS}${RECOMMENDS}${CONFLICTS}${SUGGESTS}${GR_VERSION}
+        ${GR_CHANGELOG}${SECTION}${PRIORITY}${DEPENDS}${RECOMMENDS}${CONFLICTS}${SUGGESTS}
             contents:
         EOF
 
