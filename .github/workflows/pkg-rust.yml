@@ -1457,11 +1457,11 @@ jobs:
 
             SECTION="$(toml get -r Cargo.toml package.metadata.deb.section || true)"
             if [[ "${SECTION}" != "" ]]; then
-              SECTION="    section: ${SECTION}\n"
+              SECTION="    section: ${SECTION}"$'\n'
             fi
             PRIORITY="$(toml get -r Cargo.toml package.metadata.deb.priority || true)"
             if [[ "${PRIORITY}" != "" ]]; then
-              PRIORITY="    priority: ${PRIORITY}\n"
+              PRIORITY="    priority: ${PRIORITY}"$'\n'
             fi
 
             curl -sLO https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser_2.20.5_amd64.deb
