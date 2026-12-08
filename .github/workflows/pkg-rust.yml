@@ -1312,15 +1312,15 @@ jobs:
 
         HOMEPAGE="$(cargo get package.homepage)"
         LICENSE="$(cargo get package.license)"
-        MAINTAINER="$(toml get -r Cargo.toml package.metadata.deb.maintainer)"
+        MAINTAINER="$(toml get -r Cargo.toml package.metadata.deb.maintainer || true)
         if [[ "${MAINTANIER}" == "" ]]; then
           MAINTAINER="$(cargo get package.authors)"
         fi
-        DESCRIPTION="$(toml get -r Cargo.toml package.metadata.deb.extended-description)"
+        DESCRIPTION="$(toml get -r Cargo.toml package.metadata.deb.extended-description || true)"
         if [[ "${DESCRIPTION}" == "" ]]; then
-          DESCRIPTION="$(cargo get package.description)"
+          DESCRIPTION="$(cargo get package.description || true)"
         fi
-        REPLACES="$(toml get -r Cargo.toml package.metadata.deb.replaces)"
+        REPLACES="$(toml get -r Cargo.toml package.metadata.deb.replaces || true)"
         if [[ "${REPLACES}" != "" ]]; then
           REPLACES="replaces: ${REPLACES}"
         fi
