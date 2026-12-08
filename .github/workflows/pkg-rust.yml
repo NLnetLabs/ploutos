@@ -1298,6 +1298,49 @@ jobs:
         fi
         echo "target_dir=${TARGET_DIR}" >> $GITHUB_OUTPUT
 
+        # Build and strip our app binaries as goreleaser doesn't do this for us
+        cargo build \
+          ${{needs.prepare.outputs.cargo_manifest_path_arg}} \
+          ${{needs.prepare.outputs.cargo_workspace_package_arg}} \
+          --release \
+          --locked \
+          -v \
+          ${EXTRA_BUILD_ARGS}
+
+        # Generate goreleaser config file.
+        cargo install cargo-get
+
+        HOMEPAGE="$(cargo get package.homepage)"
+        LICENSE="$(cargo get package.license)"
+        MAINTAINER="$(toml get -r Cargo.toml package.metadata.deb.maintainer)"
+        if [[ "${MAINTANIER}" == "" ]]; then
+          MAINTAINER="$(cargo get package.authors)"
+        fi
+        DESCRIPTION="$(toml get -r Cargo.toml package.metadata.deb.extended-description)"
+        if [[ "${DESCRIPTION}" == "" ]]; then
+          DESCRIPTION="$(cargo get package.description)"
+        fi
+        REPLACES="$(toml get -r Cargo.toml package.metadata.deb.replaces)"
+        if [[ "${REPLACES}" != "" ]]; then
+          REPLACES="replaces: ${REPLACES}"
+        fi
+        DEPENDS=$(toml get -r Cargo.toml package.metadata.deb.depends | sed -e 's/,/\n- /g')"
+        if [[ "${DEPENDS}" != "" ]]; then
+          DEPENDS="depends:\n- ${DEPENDS}"
+        fi
+        RECOMMENDS=$(toml get -r Cargo.toml package.metadata.deb.recommends | sed -e 's/,/\n- /g')"
+        if [[ "${RECOMMENDS}" != "" ]]; then
+          RECOMMENDS="recommends:\n- ${RECOMMENDS}"
+        fi
+        CONFLICTS=$(toml get -r Cargo.toml package.metadata.deb.conflicts | sed -e 's/,/\n- /g')"
+        if [[ "${CONFLICTS}" != "" ]]; then
+          CONFLICTS="conflicts:\n- ${CONFLICTS}"
+        fi
+        SUGGESTS=$(toml get -r Cargo.toml package.metadata.deb.suggests | sed -e 's/,/\n- /g')"
+        if [[ "${SUGGESTS}" != "" ]]; then
+          SUGGESTS="suggests:\n- ${SUGGESTS}"
+        fi
+
         case ${OS_NAME} in
           debian|ubuntu)
             # Ugly hack to use an alternate base Cargo Deb configuration so that the selected variant overrides settings
@@ -1396,30 +1439,43 @@ jobs:
             esac
 
             DEB_VER="${PKG_APP_VER}-1${OS_REL}"
+            GO_RELEASE_VER="${DEB_VER}"
 
             # This shouldn't be necessary...
             rm -f ${TARGET_DIR}/debian/*.deb
 
-            cargo deb \
-              ${{needs.prepare.outputs.cargo_manifest_path_arg}} \
-              ${{needs.prepare.outputs.cargo_workspace_package_arg}} \
-              --deb-version ${DEB_VER} \
-              ${OPT_VARIANT_ARG} \
-              -v ${EXTRA_CARGO_DEB_ARGS} \
-              -- \
-              --locked \
-              ${EXTRA_BUILD_ARGS}
+            # cargo deb \
+            #   ${{needs.prepare.outputs.cargo_manifest_path_arg}} \
+            #   ${{needs.prepare.outputs.cargo_workspace_package_arg}} \
+            #   --deb-version ${DEB_VER} \
+            #   ${OPT_VARIANT_ARG} \
+            #   -v ${EXTRA_CARGO_DEB_ARGS} \
+            #   -- \
+            #   --locked \
+            #   ${EXTRA_BUILD_ARGS}
+
+            SECTION=$(toml get -r Cargo.toml package.metadata.deb.section)"
+            if [[ "${SECTION}" != "" ]]; then
+              SECTION="section: ${SECTION}"
+            fi
+            PRIORITY=$(toml get -r Cargo.toml package.metadata.deb.priority)"
+            if [[ "${PRIORITY}" != "" ]]; then
+              PRIORITY="priority: ${PRIORITY}"
+            fi
+
+            wget https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser_2.20.5_amd64.deb
+            apt install -y ./goreleaser_2.20.5_amd64.deb
             ;;
 
           centos|rockylinux|almalinux)
-            # Build and strip our app binaries as cargo generate-rpm doesn't do this for us
-            cargo build \
-              ${{needs.prepare.outputs.cargo_manifest_path_arg}} \
-              ${{needs.prepare.outputs.cargo_workspace_package_arg}} \
-              --release \
-              --locked \
-              -v \
-              ${EXTRA_BUILD_ARGS}
+            # # Build and strip our app binaries as cargo generate-rpm doesn't do this for us
+            # cargo build \
+            #   ${{needs.prepare.outputs.cargo_manifest_path_arg}} \
+            #   ${{needs.prepare.outputs.cargo_workspace_package_arg}} \
+            #   --release \
+            #   --locked \
+            #   -v \
+            #   ${EXTRA_BUILD_ARGS}
 
             # TODO: It might be possible to replace the hacky copying of the service file below with some clever use of
             # `--set-metadata` when invoking cargo generate-rpm. Of particular interest is the new `--variant` command
@@ -1548,8 +1604,39 @@ jobs:
               popd
             fi
 
+            wget https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser-2.20.5-1.i386.rpm
+            yum install -y ./goreleaser-2.20.5-1.i386.rpm
+
             ;;
         esac
+
+        cat <<EOF >.goreleaser.yaml
+        version: 2
+        nfpms:
+          vendor: NLnet Labs
+          homepage: ${HOMEPAGE}
+          maintainer: ${MAINTAINER}
+          description: ${DESCRIPTION}
+          changelog: "${GEN_CHANGELOG_PATH}"
+          ${SECTION}
+          ${PRIORITY}
+          ${DEPENDS}
+          ${RECOMMENDS}
+          ${CONFLICTS}
+          ${SUGGESTS}
+          architecture: amd64
+          version: ${GO_RELEASER_VER}
+          version_schema: nonei
+          contents:
+        EOF
+
+        toml get Cargo.toml package.metadata.generate-rpm.assets | jq . | cut -b 4- | grep -E '(source|dest|mode)' | sed -e 's/"//g' -e 's/,//g' -e 's/source/- src: /g' -e 's/dest/  dst: /g' -e 's/mode: /  file_info:\n     mode: /g' -e 's/^/  /g' >> .goreleaser.yaml
+
+        cat .goreleaser.yaml
+
+        goreleaser release --clean --snapshot --verbose
+
+        # TODO: scripts, depends
 
     - name: Post-process the package
       run: |
