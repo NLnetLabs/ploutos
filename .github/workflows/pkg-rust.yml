@@ -1324,19 +1324,19 @@ jobs:
         if [[ "${REPLACES}" != "" ]]; then
           REPLACES="replaces: ${REPLACES}"
         fi
-        DEPENDS="$(toml get -r Cargo.toml package.metadata.deb.depends | sed -e 's/,/\n- /g')"
+        DEPENDS="$(toml get -r Cargo.toml package.metadata.deb.depends || true | sed -e 's/,/\n- /g')"
         if [[ "${DEPENDS}" != "" ]]; then
           DEPENDS="depends:\n- ${DEPENDS}"
         fi
-        RECOMMENDS="$(toml get -r Cargo.toml package.metadata.deb.recommends | sed -e 's/,/\n- /g')"
+        RECOMMENDS="$(toml get -r Cargo.toml package.metadata.deb.recommends || true | sed -e 's/,/\n- /g')"
         if [[ "${RECOMMENDS}" != "" ]]; then
           RECOMMENDS="recommends:\n- ${RECOMMENDS}"
         fi
-        CONFLICTS="$(toml get -r Cargo.toml package.metadata.deb.conflicts | sed -e 's/,/\n- /g')"
+        CONFLICTS="$(toml get -r Cargo.toml package.metadata.deb.conflicts || true | sed -e 's/,/\n- /g')"
         if [[ "${CONFLICTS}" != "" ]]; then
           CONFLICTS="conflicts:\n- ${CONFLICTS}"
         fi
-        SUGGESTS="$(toml get -r Cargo.toml package.metadata.deb.suggests | sed -e 's/,/\n- /g')"
+        SUGGESTS="$(toml get -r Cargo.toml package.metadata.deb.suggests || true | sed -e 's/,/\n- /g')"
         if [[ "${SUGGESTS}" != "" ]]; then
           SUGGESTS="suggests:\n- ${SUGGESTS}"
         fi
