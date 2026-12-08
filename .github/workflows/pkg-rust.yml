@@ -1313,7 +1313,7 @@ jobs:
         HOMEPAGE="$(cargo get package.homepage)"
         LICENSE="$(cargo get package.license)"
         MAINTAINER="$(toml get -r Cargo.toml package.metadata.deb.maintainer || true)
-        if [[ "${MAINTANIER}" == "" ]]; then
+        if [[ "${MAINTAINER}" == "" ]]; then
           MAINTAINER="$(cargo get package.authors)"
         fi
         DESCRIPTION="$(toml get -r Cargo.toml package.metadata.deb.extended-description || true)"
@@ -1324,19 +1324,19 @@ jobs:
         if [[ "${REPLACES}" != "" ]]; then
           REPLACES="replaces: ${REPLACES}"
         fi
-        DEPENDS=$(toml get -r Cargo.toml package.metadata.deb.depends | sed -e 's/,/\n- /g')"
+        DEPENDS="$(toml get -r Cargo.toml package.metadata.deb.depends | sed -e 's/,/\n- /g')"
         if [[ "${DEPENDS}" != "" ]]; then
           DEPENDS="depends:\n- ${DEPENDS}"
         fi
-        RECOMMENDS=$(toml get -r Cargo.toml package.metadata.deb.recommends | sed -e 's/,/\n- /g')"
+        RECOMMENDS="$(toml get -r Cargo.toml package.metadata.deb.recommends | sed -e 's/,/\n- /g')"
         if [[ "${RECOMMENDS}" != "" ]]; then
           RECOMMENDS="recommends:\n- ${RECOMMENDS}"
         fi
-        CONFLICTS=$(toml get -r Cargo.toml package.metadata.deb.conflicts | sed -e 's/,/\n- /g')"
+        CONFLICTS="$(toml get -r Cargo.toml package.metadata.deb.conflicts | sed -e 's/,/\n- /g')"
         if [[ "${CONFLICTS}" != "" ]]; then
           CONFLICTS="conflicts:\n- ${CONFLICTS}"
         fi
-        SUGGESTS=$(toml get -r Cargo.toml package.metadata.deb.suggests | sed -e 's/,/\n- /g')"
+        SUGGESTS="$(toml get -r Cargo.toml package.metadata.deb.suggests | sed -e 's/,/\n- /g')"
         if [[ "${SUGGESTS}" != "" ]]; then
           SUGGESTS="suggests:\n- ${SUGGESTS}"
         fi
