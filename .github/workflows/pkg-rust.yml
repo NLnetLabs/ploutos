@@ -1459,7 +1459,7 @@ jobs:
             esac
 
             DEB_VER="${PKG_APP_VER}-1${OS_REL}"
-            PROCESSED_VERSION="version: ${DEB_VER}"
+            PROCESSED_VERSION="${DEB_VER}"
 
             # This shouldn't be necessary...
             rm -f ${TARGET_DIR}/debian/*.deb
