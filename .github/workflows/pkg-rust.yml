@@ -977,11 +977,6 @@ jobs:
     - name: Verify inputs
       id: verify
       run: |
-        if [[ ! -f Cargo.toml ]]; then
-          echo "::error::File 'Cargo.toml' is missing. This workflow is only intended for use with Rust Cargo projects."
-          exit 1
-        fi
-
         if [[ '${{ matrix.image }}' == '' ]]; then
           echo "::error::Required matrix variable 'image' is not defined in package_build_rules."
           exit 1
