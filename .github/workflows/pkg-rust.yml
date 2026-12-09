@@ -1410,7 +1410,7 @@ jobs:
             GEN_CHANGELOG_PATH="${TARGET_DIR}/${GEN_CHANGELOG_NAME}"
             SET_CHANGELOG_PATH=$(toml get ${{ needs.prepare.outputs.cargo_package_toml_path }} ${CHANGELOG_KEY} || echo null)
 
-            NFPM_CHANGELOG="    changelog: \"${GEN_CHANGELOG_PATH}\""$'\n'
+            NFPM_CHANGELOG="changelog: \"${GEN_CHANGELOG_PATH}\""$'\n'
 
             case ${SET_CHANGELOG_PATH} in
               null|'"'${GEN_CHANGELOG_PATH}'"')
