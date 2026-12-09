@@ -1649,7 +1649,15 @@ jobs:
         contents:
         EOF
 
-        toml get Cargo.toml package.metadata.generate-rpm.assets | jq . | cut -b 4- | grep -E '(source|dest|mode)' | sed -e 's/"//g' -e 's/,//g' -e 's/source: /- src: /g' -e 's/dest: /  dst: /g' -e 's/mode: /  file_info:\n         mode: /g' -e 's/^/    /g' >> nfpm.yaml
+        case ${OS_NAME} in
+          debian|ubuntu)
+            toml get Cargo.toml package.metadata.deb.assets | jq -r '.[] | "- src: \(.[0])\n  dst: \(.[1])\n  file_info:\n    mode: \(.[2])"' >> nfpm.yaml
+            ;;
+
+          centos|rockylinux|almalinux)
+            toml get Cargo.toml package.metadata.generate-rpm.assets | jq -r '.[] | "- src: \(.source)\n  dst: \(.dest)\n  file_info:\n    mode: \(.mode)"' >> nfpm.yaml
+            ;;
+        esac
 
         cat nfpm.yaml
 
