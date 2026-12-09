@@ -1312,7 +1312,7 @@ jobs:
         fi
         echo "target_dir=${TARGET_DIR}" >> $GITHUB_OUTPUT
 
-        # Build and strip our app binaries as goreleaser doesn't do this for us
+        # Build and strip our app binaries as nfpm doesn't do this for us
         cargo build \
           ${{needs.prepare.outputs.cargo_manifest_path_arg}} \
           ${{needs.prepare.outputs.cargo_workspace_package_arg}} \
@@ -1321,9 +1321,10 @@ jobs:
           -v \
           ${EXTRA_BUILD_ARGS}
 
-        # Generate goreleaser config file.
+        # Generate nfpm config file.
         cargo install cargo-get
 
+        NAME="$(cargo get package.name)"
         HOMEPAGE="$(cargo get package.homepage)"
         LICENSE="$(cargo get package.license)"
         MAINTAINER="$(toml get -r Cargo.toml package.metadata.deb.maintainer || true)"
@@ -1338,23 +1339,23 @@ jobs:
         if [[ "${REPLACES}" != "" ]]; then
           REPLACES="replaces: ${REPLACES}"
         fi
-        DEPENDS="$(toml get -r Cargo.toml package.metadata.deb.depends | sed -e 's/,/\n    -/g' -e '/\$auto/d' || true)"
+        DEPENDS="$(toml get -r Cargo.toml package.metadata.deb.depends | sed -e 's/,/\n-/g' -e '/\$auto/d' || true)"
         if [[ "${DEPENDS}" != "" ]]; then
-          DEPENDS="dependencies:"$'\n'"    - ${DEPENDS}"
+          DEPENDS="dependencies:"$'\n'"- ${DEPENDS}"
         fi
-        RECOMMENDS="$(toml get -r Cargo.toml package.metadata.deb.recommends | sed -e 's/,/\n    - /g' || true)"
+        RECOMMENDS="$(toml get -r Cargo.toml package.metadata.deb.recommends | sed -e 's/,/\n- /g' || true)"
         if [[ "${RECOMMENDS}" != "" ]]; then
-          RECOMMENDS="recommends:"$'\n'"    - ${RECOMMENDS}"
+          RECOMMENDS="recommends:"$'\n'"- ${RECOMMENDS}"
         fi
-        CONFLICTS="$(toml get -r Cargo.toml package.metadata.deb.conflicts | sed -e 's/,/\n    - /g' || true)"
+        CONFLICTS="$(toml get -r Cargo.toml package.metadata.deb.conflicts | sed -e 's/,/\n- /g' || true)"
         if [[ "${CONFLICTS}" != "" ]]; then
-          CONFLICTS="conflicts:"$'\n'"    - ${CONFLICTS}"
+          CONFLICTS="conflicts:"$'\n'"- ${CONFLICTS}"
         fi
-        SUGGESTS="$(toml get -r Cargo.toml package.metadata.deb.suggests | sed -e 's/,/\n    - /g' || true)"
+        SUGGESTS="$(toml get -r Cargo.toml package.metadata.deb.suggests | sed -e 's/,/\n- /g' || true)"
         if [[ "${SUGGESTS}" != "" ]]; then
-          SUGGESTS="suggests:"$'\n'"    - ${SUGGESTS}"
+          SUGGESTS="suggests:"$'\n'"- ${SUGGESTS}"
         fi
-        GR_VERSION=""
+        PROCESSED_VERSION="${PKG_APP_VER}"
         GR_CHANGELOG=""
 
         case ${OS_NAME} in
@@ -1458,7 +1459,7 @@ jobs:
             esac
 
             DEB_VER="${PKG_APP_VER}-1${OS_REL}"
-            GR_VERSION="    version: ${DEB_VER}"
+            PROCESSED_VERSION="version: ${DEB_VER}"
 
             # This shouldn't be necessary...
             rm -f ${TARGET_DIR}/debian/*.deb
@@ -1475,15 +1476,15 @@ jobs:
 
             SECTION="$(toml get -r Cargo.toml package.metadata.deb.section || true)"
             if [[ "${SECTION}" != "" ]]; then
-              SECTION="    section: ${SECTION}"$'\n'
+              SECTION="section: ${SECTION}"$'\n'
             fi
             PRIORITY="$(toml get -r Cargo.toml package.metadata.deb.priority || true)"
             if [[ "${PRIORITY}" != "" ]]; then
-              PRIORITY="    priority: ${PRIORITY}"$'\n'
+              PRIORITY="priority: ${PRIORITY}"$'\n'
             fi
 
-            curl -sLO https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser_2.20.5_amd64.deb
-            apt install -y ./goreleaser_2.20.5_amd64.deb
+            curl -sLO https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_amd64.deb 
+            apt install -y ./nfpm_2.49.0_amd64.deb
             ;;
 
           centos|rockylinux|almalinux)
@@ -1624,28 +1625,28 @@ jobs:
               popd
             fi
 
-            curl -sLO https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser-2.20.5-1.x86_64.rpm
-            yum install -y ./goreleaser-2.20.5-1.x86_64.rpm
+            curl -sLO https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm-2.49.0-1.x86_64.rpm
+            yum install -y ./nfpm-2.49.0-1.x86_64.rpm
             ;;
         esac
 
-        goreleaser --version
+        nfpm --version
 
-        cat <<EOF >.goreleaser.yaml
-        version: 2
-        snapshot:
-          version_template: ${PKG_APP_VER}
-        nfpms:
-          - vendor: NLnet Labs
-            homepage: ${HOMEPAGE}
-            maintainer: ${MAINTAINER}
-            license: ${LICENSE}
-            formats:
-              - ${GR_FORMAT}
-            description: |-
-              ${DESCRIPTION}
-        ${GR_CHANGELOG}${SECTION}${PRIORITY}${DEPENDS}${RECOMMENDS}${CONFLICTS}${SUGGESTS}
-            contents:
+        cat <<EOF > nfpm.yaml
+        name: ${NAME}
+        arch: amd64
+        platform: linux
+        version: ${PROCESSED_VERSION}
+        version_schema: none
+        ${SECTION}${PRIORITY}
+        description: |-
+          ${DESCRIPTION}
+        maintainer: ${MAINTAINER}
+        vendor: NLnet Labs
+        homepage: ${HOMEPAGE}
+        license: ${LICENSE}
+        ${GR_CHANGELOG}${DEPENDS}${RECOMMENDS}${CONFLICTS}${SUGGESTS}
+        contents:
         EOF
 
         toml get Cargo.toml package.metadata.generate-rpm.assets | jq . | cut -b 4- | grep -E '(source|dest|mode)' | sed -e 's/"//g' -e 's/,//g' -e 's/source: /- src: /g' -e 's/dest: /  dst: /g' -e 's/mode: /  file_info:\n         mode: /g' -e 's/^/    /g' >> .goreleaser.yaml
