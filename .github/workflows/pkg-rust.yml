@@ -1624,11 +1624,12 @@ jobs:
               popd
             fi
 
-            curl -sLO https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser-2.20.5-1.i386.rpm
-            yum install -y ./goreleaser-2.20.5-1.i386.rpm
-
+            curl -sLO https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser-2.20.5-1.x86_64.rpm
+            yum install -y ./goreleaser-2.20.5-1.x86_64.rpm
             ;;
         esac
+
+        gorelease --version
 
         cat <<EOF >.goreleaser.yaml
         version: 2
@@ -1655,7 +1656,7 @@ jobs:
 
         ls -la
 
-        goreleaser release --clean --snapshot --verbose
+        goreleaser release --debug --clean --snapshot --verbose
 
         # TODO: scripts, depends
 
