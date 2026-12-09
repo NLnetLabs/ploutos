@@ -1356,11 +1356,11 @@ jobs:
           SUGGESTS="suggests:"$'\n'"- ${SUGGESTS}"
         fi
         PROCESSED_VERSION="${PKG_APP_VER}"
-        GR_CHANGELOG=""
+        NFPM_CHANGELOG=""
 
         case ${OS_NAME} in
           debian|ubuntu)
-            GR_FORMAT=deb
+            NFPM_PACKAGER=deb
             # Ugly hack to use an alternate base Cargo Deb configuration so that the selected variant overrides settings
             # in the specified alternate base settings instead of the usual [package.metadata.deb] base settings.
             if grep -Eq "^\[package\.metadata\.deb_alt_base_${MATRIX_PKG}\]$" ${{ needs.prepare.outputs.cargo_package_toml_path }}; then
@@ -1410,7 +1410,7 @@ jobs:
             GEN_CHANGELOG_PATH="${TARGET_DIR}/${GEN_CHANGELOG_NAME}"
             SET_CHANGELOG_PATH=$(toml get ${{ needs.prepare.outputs.cargo_package_toml_path }} ${CHANGELOG_KEY} || echo null)
 
-            GR_CHANGELOG="    changelog: \"${GEN_CHANGELOG_PATH}\""$'\n'
+            NFPM_CHANGELOG="    changelog: \"${GEN_CHANGELOG_PATH}\""$'\n'
 
             case ${SET_CHANGELOG_PATH} in
               null|'"'${GEN_CHANGELOG_PATH}'"')
@@ -1488,7 +1488,7 @@ jobs:
             ;;
 
           centos|rockylinux|almalinux)
-            GR_FORMAT=rpm
+            NFPM_PACKAGER=rpm
             # # Build and strip our app binaries as cargo generate-rpm doesn't do this for us
             # cargo build \
             #   ${{needs.prepare.outputs.cargo_manifest_path_arg}} \
@@ -1645,19 +1645,19 @@ jobs:
         vendor: NLnet Labs
         homepage: ${HOMEPAGE}
         license: ${LICENSE}
-        ${GR_CHANGELOG}${DEPENDS}${RECOMMENDS}${CONFLICTS}${SUGGESTS}
+        ${NFPM_CHANGELOG}${DEPENDS}${RECOMMENDS}${CONFLICTS}${SUGGESTS}
         contents:
         EOF
 
-        toml get Cargo.toml package.metadata.generate-rpm.assets | jq . | cut -b 4- | grep -E '(source|dest|mode)' | sed -e 's/"//g' -e 's/,//g' -e 's/source: /- src: /g' -e 's/dest: /  dst: /g' -e 's/mode: /  file_info:\n         mode: /g' -e 's/^/    /g' >> .goreleaser.yaml
+        toml get Cargo.toml package.metadata.generate-rpm.assets | jq . | cut -b 4- | grep -E '(source|dest|mode)' | sed -e 's/"//g' -e 's/,//g' -e 's/source: /- src: /g' -e 's/dest: /  dst: /g' -e 's/mode: /  file_info:\n         mode: /g' -e 's/^/    /g' >> nfpm.yaml
 
-        cat .goreleaser.yaml
+        cat nfpm.yaml
 
         pwd
 
         ls -la
 
-        goreleaser release --debug --clean --snapshot --verbose
+        nfpm pkg --config nfpm.yaml --packager ${NFPM_PACKAGER} --target ${{ steps.create.outputs.target_dir }}
 
         # TODO: scripts, depends
 
