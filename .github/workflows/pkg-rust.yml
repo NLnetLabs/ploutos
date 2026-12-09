@@ -1657,7 +1657,7 @@ jobs:
 
         ls -la
 
-        nfpm pkg --config nfpm.yaml --packager ${NFPM_PACKAGER} --target ${{ steps.create.outputs.target_dir }}
+        nfpm pkg --config nfpm.yaml --packager ${NFPM_PACKAGER} --target ${TARGET_DIR}
 
         # TODO: scripts, depends
 
