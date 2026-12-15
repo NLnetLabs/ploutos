@@ -134,6 +134,11 @@ on:
         required: false
         type: string
         default: 'ploutos'
+      pkg_runs_on:
+        description: "An optional runner label to direct GitHub Actions to self-hosted Docker containers. Defaults to 'ploutos-docker'"
+        required: false
+        type: string
+        default: 'ploutos-docker'
       cross_runs_on:
         description: "An optional runner label to direct GitHub Actions to self-hosted runners for cross-compilation jobs. Defaults to the value of runs_on."
         required: false
@@ -319,6 +324,7 @@ jobs:
       first_repo_and_tag_pair: ${{ steps.encode.outputs.first_repo_and_tag_pair }}
       lower_docker_org: ${{ steps.encode.outputs.lower_docker_org }}
       runs_on: ${{ steps.determine_cross_build_rules.outputs.runs_on }}
+      pkg_runs_on: ${{ steps.determine_cross_build_rules.outputs.pkg_runs_on }}
       cross_build_rules: ${{ steps.determine_cross_build_rules.outputs.matrix }}
       cross_runs_on: ${{ steps.determine_cross_build_rules.outputs.cross_runs_on }}
       docker_build_rules: ${{ steps.pre_process_rules.outputs.docker_build_rules }}
@@ -598,6 +604,12 @@ jobs:
             CROSS_RUNS_ON="\"${{ inputs.cross_runs_on }}\""
           fi
 
+          if [ "${{ inputs.pkg_runs_on }}" == '' ]; then
+            PKG_RUNS_ON="${RUNS_ON}"
+          else
+            PKG_RUNS_ON="\"${{ inputs.pkg_runs_on }}\""
+          fi
+
           echo "matrix<<END_OF_TARGETS" >> $GITHUB_OUTPUT
           if [ "${ALL_TARGETS}" == '[]' ]; then
             echo '{}' >> $GITHUB_OUTPUT
@@ -609,6 +621,10 @@ jobs:
           echo "runs_on<<END_OF_RUNS_ON" >> $GITHUB_OUTPUT
           echo '{ "labels": [' ${RUNS_ON} '] }' | jq >> $GITHUB_OUTPUT
           echo "END_OF_RUNS_ON" >> $GITHUB_OUTPUT
+          
+          echo "pkg_runs_on<<END_OF_PKG_RUNS_ON" >> $GITHUB_OUTPUT
+          echo '{ "labels": [' ${PKG_RUNS_ON} '] }' | jq >> $GITHUB_OUTPUT
+          echo "END_OF_PKG_RUNS_ON" >> $GITHUB_OUTPUT
     
           echo "cross_runs_on<<END_OF_CROSS_RUNS_ON" >> $GITHUB_OUTPUT
           echo '{ "labels": [' ${CROSS_RUNS_ON} '] }' | jq >> $GITHUB_OUTPUT
@@ -932,7 +948,7 @@ jobs:
     # Use of always() here ensures that even if the cross job is skipped we will still run
     if: ${{ always() && needs.prepare.outputs.package_build_rules != '{}' }}
     needs: [prepare, cross]
-    runs-on: ${{ fromJSON(needs.prepare.outputs.runs_on) }}
+    runs-on: ${{ fromJSON(needs.prepare.outputs.pkg_runs_on) }}
     # Build on the platform we are targeting in order to avoid https://github.com/rust-lang/rust/issues/57497.
     # Specifying container causes all of the steps in this job to run inside a Docker container (which is why the
     # cross-compilation needs to happen above in its own non-containerized job).
