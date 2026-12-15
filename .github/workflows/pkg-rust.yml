@@ -285,12 +285,6 @@ on:
         type: string
         default: ''
 
-    secrets:
-      DOCKER_HUB_ID:
-        required: false
-      DOCKER_HUB_TOKEN:
-        required: false
-
     outputs:
       docker_images_published:
         description: "Whether publishing of Docker images was done or not."
