@@ -952,7 +952,10 @@ jobs:
     # Build on the platform we are targeting in order to avoid https://github.com/rust-lang/rust/issues/57497.
     # Specifying container causes all of the steps in this job to run inside a Docker container (which is why the
     # cross-compilation needs to happen above in its own non-containerized job).
-    container: ${{ matrix.image }}
+    container:
+      image: ${{ matrix.image }}
+      volumes:
+        - /usr/local/lib/nodejs-v24:/nodejs:ro
     strategy:
       matrix: ${{ fromJSON(needs.prepare.outputs.package_build_rules) }}
     env:
@@ -960,6 +963,11 @@ jobs:
       CARGO_GENERATE_RPM_VER: 0.16.1
       TOML_CLI_VER: 0.2.3
     steps:
+    - name: Add host NodeJS to our path
+      # GH Actions provides NodeJS automatically in container images, but Forgejo does not.
+      # So instead use NodeJS mounted from the Incus host.
+      echo "/nodejs/bin" >> $GITHUB_PATH
+
     - name: Alma Linux GZIP workaround
       if: ${{ matrix.image == 'almalinux:10' }}
       run: |
