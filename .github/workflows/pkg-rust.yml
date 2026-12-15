@@ -1379,7 +1379,7 @@ jobs:
                   mkdir -p ${TARGET_DIR}/debian
                 fi
                 echo "${MATRIX_PKG} (${PKG_APP_VER}) unstable; urgency=medium" > ${GEN_CHANGELOG_PATH}
-                echo "  * See: https://github.com/${{ github.repository }}/releases/tag/v${APP_NEW_VER}" >> ${GEN_CHANGELOG_PATH}
+                echo "  * See: https://codeberg.org/${{ github.repository }}/releases/tag/v${APP_NEW_VER}" >> ${GEN_CHANGELOG_PATH}
                 echo " -- maintainer ${MAINTAINER}  ${RFC5322_TS}" >> ${GEN_CHANGELOG_PATH}
 
                 # 4. Print the generated changelog for diagnostic purposes
